@@ -43,9 +43,13 @@ with defensible choices, not a large collection of libraries.
 ```text
 ecommerce_churn_starter/
   README.md                    This guide and run instructions
-  starter_analysis.py          Working code with explanations and exercises
-  starter_analysis.ipynb       The same starting code, divided into cells
-  requirements.txt             Two direct dependencies, pinned to tested versions
+  starter_analysis.ipynb       Inspection code with explanations and exercises
+  first_model.ipynb            Runs the model and displays results
+  first_model.py               Model implementation imported by the notebook
+  MODEL_GUIDE.md               Modeling workflow and assumptions
+  MODEL_RESULTS.md             Evaluated results and variable recommendations
+  requirements.txt            Direct dependencies, pinned to tested versions
+  requirements-lock.txt       Complete dependency versions from the evaluated run
   DATA_DICTIONARY.md           All 20 columns and unresolved definitions
   NOTES.md                     Your observations and decision log
   .gitignore                   Keeps generated files and local raw data out of Git
@@ -53,10 +57,10 @@ ecommerce_churn_starter/
 ```
 
 The workbook is an unchanged copy extracted from your supplied archive. Your
-original ZIP and PDF were not edited. The script and notebook are alternative
-ways to start: choose one to edit. They do not synchronize automatically.
-The notebook intentionally has no saved results; generate them yourself by
-running the cells. Keep your code, data, and notes together when moving folders.
+original ZIP and PDF were not edited. The inspection notebook is the single
+maintained version of the starter analysis. Run its cells to refresh results.
+The model notebook imports `first_model.py`, so both model files are required.
+Keep your code, data, and notes together when moving folders.
 
 ## Get it running on Windows
 
@@ -71,27 +75,31 @@ one at a time:
 py --version
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe starter_analysis.py
 ```
 
 - `py --version` tells you which Python the Windows launcher selects.
 - `venv` makes a local environment named `.venv`, keeping project dependencies
   separate from other projects.
 - `-m pip` runs the installer belonging to that environment. The requirements
-  file requests just the two direct libraries; pip also installs their required
+  file requests the direct libraries for inspection and modeling; pip also installs their required
   dependencies, such as NumPy for pandas.
-- The final command runs the script from beginning to end and prints tables.
-  No environment activation or PowerShell execution-policy change is needed.
+- No environment activation or PowerShell execution-policy change is needed.
 
 If `py` is unavailable but `python --version` works, replace `py` with `python`
 in the first two commands. In an editor, select this project's `.venv` Python
-as the interpreter so that running the file uses the same installed packages.
+as the interpreter so that your project uses the same installed packages.
 
-For the notebook, use your existing Jupyter-capable environment and select a
-kernel with these dependencies. Open it from this project folder and run cells
-in order. Notebook tooling is not included in requirements because it is not
-needed to run the script. If you do not already use notebooks, start with the
-script; it provides the same code without additional setup.
+Open `starter_analysis.ipynb` in your Jupyter-capable editor and select a kernel
+with these dependencies. Open it from this project folder and run cells in order.
+Notebook tooling is separate from the analysis dependencies. If your new `.venv`
+is not available as a kernel, install `ipykernel` into it:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install ipykernel
+```
+
+For modeling, use `first_model.ipynb` or run `python first_model.py` with your
+project interpreter. See MODEL_GUIDE.md for the model instructions.
 
 Common errors:
 
@@ -107,8 +115,8 @@ Common errors:
 
 ### 1. Set up paths and tools
 
-`Path` builds file paths without hardcoding your Downloads folder. The script
-locates data relative to its own file. A notebook uses its working directory.
+`Path` builds file paths without hardcoding your Downloads folder. The inspection
+notebook uses its working directory to locate the data.
 The existence check gives a helpful error before trying to read a missing file.
 `import pandas as pd` gives pandas the conventional short name `pd`.
 
@@ -133,7 +141,7 @@ for sheet selection and header handling.
 reflect missing values, not fractional customers or orders. `CustomerID` is
 stored as a number, but averaging it has no business meaning. `CityTier` is a
 code; its numerical distances do not automatically represent equally spaced
-differences. The lists in the script organize inspection, not model selection.
+differences. The lists in the notebook organize inspection, not model selection.
 
 Read DATA_DICTIONARY.md before interpreting any column. In particular,
 `CashbackAmount` is described as average cashback in the last month; it is not
@@ -156,7 +164,7 @@ for how missing values are represented and detected.
 
 ### 5. Distinguish three duplicate questions
 
-The script checks repeated full rows, repeated customer IDs, and repeated
+The notebook checks repeated full rows, repeated customer IDs, and repeated
 profiles after excluding the ID. These answer different questions. Distinct
 IDs do not establish that observations are independent, while matching values
 do not prove that two customers are the same person.
