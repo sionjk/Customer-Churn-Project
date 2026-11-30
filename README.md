@@ -1,10 +1,31 @@
 # E-commerce customer churn: a guided starting point
 
-This is the foundation for your own analysis. It loads your actual workbook,
+## Update: first decision-tree model
+
+A runnable baseline is now in `first_model.py`, with a companion
+`first_model.ipynb`. Start with **MODEL_GUIDE.md** for the workflow and
+**MODEL_RESULTS.md** for the verified results and variable-review decisions.
+The model compares a shallow tree with a majority-class baseline, groups exact
+matching profiles during splitting, and assesses features on training-validation
+folds only. No source rows or candidate predictors have been deleted.
+
+```powershell
+python -m pip install -r requirements.txt
+python first_model.py
+```
+
+Run these commands from this project folder using your chosen Python environment.
+The new modeling dependencies are scikit-learn and matplotlib. Aggregate results
+and plots are in `results/first_model/`; row-level prediction/split files are ignored
+by Git. The raw workbook remains local. See `data/raw/README.md` to obtain it.
+The original inspection notebook and your existing edits remain intact.
+
+## Original starter guide (inspection stage)
+
+The original starter is the foundation for your own analysis. It loads your actual workbook,
 checks its structure and quality, and gives you small exercises to complete.
-The analysis code uses only **pandas** and **openpyxl**, plus Python's built-in
-`pathlib`. No models, plotting libraries, automatic cleaning, or feature
-engineering have been added.
+The original inspection code uses only **pandas** and **openpyxl**, plus Python's built-in
+`pathlib`. The new model and plots are separate from that inspection stage.
 
 The working project question from your earlier chat is:
 

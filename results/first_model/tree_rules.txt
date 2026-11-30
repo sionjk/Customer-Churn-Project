@@ -1,0 +1,43 @@
+|--- numeric__Tenure <= 1.50
+|   |--- numeric__Complain <= 0.50
+|   |   |--- numeric__NumberOfAddress <= 4.50
+|   |   |   |--- numeric__DaySinceLastOrder <= 1.50
+|   |   |   |   |--- class: 1
+|   |   |   |--- numeric__DaySinceLastOrder >  1.50
+|   |   |   |   |--- class: 1
+|   |   |--- numeric__NumberOfAddress >  4.50
+|   |   |   |--- numeric__OrderAmountHikeFromlastYear <= 18.50
+|   |   |   |   |--- class: 1
+|   |   |   |--- numeric__OrderAmountHikeFromlastYear >  18.50
+|   |   |   |   |--- class: 1
+|   |--- numeric__Complain >  0.50
+|   |   |--- numeric__NumberOfDeviceRegistered <= 2.50
+|   |   |   |--- class: 1
+|   |   |--- numeric__NumberOfDeviceRegistered >  2.50
+|   |   |   |--- numeric__NumberOfAddress <= 3.50
+|   |   |   |   |--- class: 1
+|   |   |   |--- numeric__NumberOfAddress >  3.50
+|   |   |   |   |--- class: 1
+|--- numeric__Tenure >  1.50
+|   |--- numeric__Complain <= 0.50
+|   |   |--- numeric__CashbackAmount <= 123.65
+|   |   |   |--- numeric__OrderAmountHikeFromlastYear <= 14.50
+|   |   |   |   |--- class: 1
+|   |   |   |--- numeric__OrderAmountHikeFromlastYear >  14.50
+|   |   |   |   |--- class: 0
+|   |   |--- numeric__CashbackAmount >  123.65
+|   |   |   |--- category__PreferedOrderCat_Fashion <= 0.50
+|   |   |   |   |--- class: 0
+|   |   |   |--- category__PreferedOrderCat_Fashion >  0.50
+|   |   |   |   |--- class: 0
+|   |--- numeric__Complain >  0.50
+|   |   |--- numeric__SatisfactionScore <= 2.50
+|   |   |   |--- numeric__NumberOfAddress <= 8.50
+|   |   |   |   |--- class: 0
+|   |   |   |--- numeric__NumberOfAddress >  8.50
+|   |   |   |   |--- class: 1
+|   |   |--- numeric__SatisfactionScore >  2.50
+|   |   |   |--- numeric__Tenure <= 21.50
+|   |   |   |   |--- class: 1
+|   |   |   |--- numeric__Tenure >  21.50
+|   |   |   |   |--- class: 0

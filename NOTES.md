@@ -67,3 +67,29 @@ Choose two or three rather than every possible comparison.
 
 This record is for transparency and later citation; it does not establish
 what assistance your course permits. Follow your instructor's actual policy.
+
+## 8. First-model implementation record (November 30, 2026)
+
+Codex implemented and evaluated the requested first decision-tree model. See
+MODEL_GUIDE.md for the reasoning and MODEL_RESULTS.md for measured results.
+The blank personal observation sections above remain for my own interpretation.
+
+| Decision | Implemented approach |
+|---|---|
+| ID and outcome | Excluded CustomerID from predictors; Churn is the target |
+| Records and features | Retained all 5,630 records and 18 candidate predictors |
+| Repeated profiles | Grouped by exact predictor values, excluding ID and target |
+| Evaluation | Seeded 80/20 group split; five group-validation folds inside training |
+| Missing values | Training-median numeric imputation with indicators; categorical mode |
+| Categories | One-hot encoding; preserved uncertain synonyms; CityTier categorical |
+| Tree | Depth 4, minimum leaf size 20, balanced class weights; no tuning yet |
+| Variable review | Validation permutation and single-column-removal comparisons |
+| Test results | Recall 80.00%, precision 39.07%, F1 0.525; 237 false positives |
+
+Strongest predictive evidence: Tenure. No variable was labeled statistically
+significant, and no raw values were deleted or rewritten. Definitions, timing,
+near-duplicate provenance, and category mappings remain unresolved.
+
+My interpretation of these results:
+
+My next justified experiment:

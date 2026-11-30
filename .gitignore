@@ -4,3 +4,6 @@ __pycache__/
 reports/
 # Keep raw data local until you have checked the dataset's redistribution terms.
 data/raw/*.xlsx
+# Row-level audit files stay local. Aggregate model results remain shareable.
+results/first_model/test_predictions.csv
+results/first_model/split_assignments.csv

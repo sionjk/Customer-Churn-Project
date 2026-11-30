@@ -1,4 +1,5 @@
-# The only direct third-party dependencies used by starter_analysis.py.
-# These exact versions were used to validate the supplied starter.
+# Direct dependencies for the starter and first decision-tree model.
 pandas==3.0.1
 openpyxl==3.1.5
+scikit-learn==1.9.1
+matplotlib==3.11.2
