@@ -7,3 +7,8 @@ data/raw/*.xlsx
 # Row-level audit files stay local. Aggregate model results remain shareable.
 results/first_model/test_predictions.csv
 results/first_model/split_assignments.csv
+# Keep customer-level records from the extended analysis local too.
+results/extended/test_predictions.csv
+results/extended/oof_predictions.csv
+results/extended/split_assignments.csv
+results/extended/cluster_assignments.csv

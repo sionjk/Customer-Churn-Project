@@ -1,0 +1,4 @@
+model,input_features,depth,leaves,nodes
+original_tree,18,4,15,29
+tuned_full,18,8,85,169
+tuned_reduced,15,8,86,171

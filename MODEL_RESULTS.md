@@ -1,3 +1,5 @@
+> Historical first-model stage. For the December 1 tree comparison, reduced model, and completed k-means analysis, see [EXTENDED_RESULTS.md](EXTENDED_RESULTS.md) and [EXTENDED_GUIDE.md](EXTENDED_GUIDE.md).
+
 # First decision-tree results
 
 Initial run: November 30, 2026. This is an evaluated baseline, not an optimized

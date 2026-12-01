@@ -1,0 +1,253 @@
+|--- numeric__Tenure <= 1.50
+|   |--- numeric__Complain <= 0.50
+|   |   |--- numeric__NumberOfAddress <= 4.50
+|   |   |   |--- numeric__DaySinceLastOrder <= 1.50
+|   |   |   |   |--- numeric__NumberOfAddress <= 1.50
+|   |   |   |   |   |--- class: 1
+|   |   |   |   |--- numeric__NumberOfAddress >  1.50
+|   |   |   |   |   |--- category__CityTier_1 <= 0.50
+|   |   |   |   |   |   |--- numeric__OrderAmountHikeFromlastYear <= 18.50
+|   |   |   |   |   |   |   |--- category__Gender_Female <= 0.50
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |   |--- category__Gender_Female >  0.50
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |--- numeric__OrderAmountHikeFromlastYear >  18.50
+|   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |--- category__CityTier_1 >  0.50
+|   |   |   |   |   |   |--- numeric__CashbackAmount <= 139.51
+|   |   |   |   |   |   |   |--- numeric__WarehouseToHome <= 10.50
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |   |--- numeric__WarehouseToHome >  10.50
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |--- numeric__CashbackAmount >  139.51
+|   |   |   |   |   |   |   |--- numeric__CashbackAmount <= 148.59
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |   |--- numeric__CashbackAmount >  148.59
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |--- numeric__DaySinceLastOrder >  1.50
+|   |   |   |   |--- numeric__SatisfactionScore <= 2.50
+|   |   |   |   |   |--- numeric__CashbackAmount <= 174.11
+|   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |--- numeric__CashbackAmount >  174.11
+|   |   |   |   |   |   |--- class: 1
+|   |   |   |   |--- numeric__SatisfactionScore >  2.50
+|   |   |   |   |   |--- category__MaritalStatus_Single <= 0.50
+|   |   |   |   |   |   |--- category__CityTier_1 <= 0.50
+|   |   |   |   |   |   |   |--- numeric__OrderAmountHikeFromlastYear <= 18.50
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |   |--- numeric__OrderAmountHikeFromlastYear >  18.50
+|   |   |   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |   |--- category__CityTier_1 >  0.50
+|   |   |   |   |   |   |   |--- numeric__SatisfactionScore <= 3.50
+|   |   |   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |   |   |--- numeric__SatisfactionScore >  3.50
+|   |   |   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |--- category__MaritalStatus_Single >  0.50
+|   |   |   |   |   |   |--- category__CityTier_3 <= 0.50
+|   |   |   |   |   |   |   |--- category__PreferredLoginDevice_Computer <= 0.50
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |   |--- category__PreferredLoginDevice_Computer >  0.50
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |--- category__CityTier_3 >  0.50
+|   |   |   |   |   |   |   |--- category__Gender_Female <= 0.50
+|   |   |   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |   |   |--- category__Gender_Female >  0.50
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |--- numeric__NumberOfAddress >  4.50
+|   |   |   |--- numeric__OrderAmountHikeFromlastYear <= 18.50
+|   |   |   |   |--- numeric__NumberOfDeviceRegistered <= 3.50
+|   |   |   |   |   |--- numeric__CashbackAmount <= 143.44
+|   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |--- numeric__CashbackAmount >  143.44
+|   |   |   |   |   |   |--- class: 1
+|   |   |   |   |--- numeric__NumberOfDeviceRegistered >  3.50
+|   |   |   |   |   |--- category__MaritalStatus_Married <= 0.50
+|   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |--- category__MaritalStatus_Married >  0.50
+|   |   |   |   |   |   |--- numeric__CashbackAmount <= 168.82
+|   |   |   |   |   |   |   |--- numeric__CashbackAmount <= 155.69
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |   |--- numeric__CashbackAmount >  155.69
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |--- numeric__CashbackAmount >  168.82
+|   |   |   |   |   |   |   |--- class: 1
+|   |   |   |--- numeric__OrderAmountHikeFromlastYear >  18.50
+|   |   |   |   |--- numeric__SatisfactionScore <= 4.50
+|   |   |   |   |   |--- class: 0
+|   |   |   |   |--- numeric__SatisfactionScore >  4.50
+|   |   |   |   |   |--- class: 1
+|   |--- numeric__Complain >  0.50
+|   |   |--- numeric__NumberOfDeviceRegistered <= 2.50
+|   |   |   |--- category__MaritalStatus_Married <= 0.50
+|   |   |   |   |--- class: 1
+|   |   |   |--- category__MaritalStatus_Married >  0.50
+|   |   |   |   |--- class: 0
+|   |   |--- numeric__NumberOfDeviceRegistered >  2.50
+|   |   |   |--- numeric__NumberOfAddress <= 3.50
+|   |   |   |   |--- numeric__DaySinceLastOrder <= 1.50
+|   |   |   |   |   |--- category__MaritalStatus_Married <= 0.50
+|   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |--- category__MaritalStatus_Married >  0.50
+|   |   |   |   |   |   |--- numeric__OrderAmountHikeFromlastYear <= 16.50
+|   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |--- numeric__OrderAmountHikeFromlastYear >  16.50
+|   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |--- numeric__DaySinceLastOrder >  1.50
+|   |   |   |   |   |--- numeric__DaySinceLastOrder <= 5.50
+|   |   |   |   |   |   |--- numeric__SatisfactionScore <= 1.50
+|   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |--- numeric__SatisfactionScore >  1.50
+|   |   |   |   |   |   |   |--- category__MaritalStatus_Single <= 0.50
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |   |--- category__MaritalStatus_Single >  0.50
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |--- numeric__DaySinceLastOrder >  5.50
+|   |   |   |   |   |   |--- category__MaritalStatus_Married <= 0.50
+|   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |--- category__MaritalStatus_Married >  0.50
+|   |   |   |   |   |   |   |--- class: 1
+|   |   |   |--- numeric__NumberOfAddress >  3.50
+|   |   |   |   |--- numeric__CashbackAmount <= 143.43
+|   |   |   |   |   |--- class: 1
+|   |   |   |   |--- numeric__CashbackAmount >  143.43
+|   |   |   |   |   |--- numeric__WarehouseToHome <= 29.50
+|   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |--- numeric__WarehouseToHome >  29.50
+|   |   |   |   |   |   |--- class: 1
+|--- numeric__Tenure >  1.50
+|   |--- numeric__Complain <= 0.50
+|   |   |--- numeric__CashbackAmount <= 123.65
+|   |   |   |--- numeric__OrderAmountHikeFromlastYear <= 14.50
+|   |   |   |   |--- category__MaritalStatus_Married <= 0.50
+|   |   |   |   |   |--- numeric__OrderCount <= 1.50
+|   |   |   |   |   |   |--- numeric__DaySinceLastOrder <= 1.50
+|   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |--- numeric__DaySinceLastOrder >  1.50
+|   |   |   |   |   |   |   |--- numeric__CashbackAmount <= 120.97
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |   |--- numeric__CashbackAmount >  120.97
+|   |   |   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |--- numeric__OrderCount >  1.50
+|   |   |   |   |   |   |--- class: 0
+|   |   |   |   |--- category__MaritalStatus_Married >  0.50
+|   |   |   |   |   |--- numeric__NumberOfAddress <= 3.50
+|   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |--- numeric__NumberOfAddress >  3.50
+|   |   |   |   |   |   |--- class: 1
+|   |   |   |--- numeric__OrderAmountHikeFromlastYear >  14.50
+|   |   |   |   |--- numeric__SatisfactionScore <= 4.50
+|   |   |   |   |   |--- class: 0
+|   |   |   |   |--- numeric__SatisfactionScore >  4.50
+|   |   |   |   |   |--- class: 1
+|   |   |--- numeric__CashbackAmount >  123.65
+|   |   |   |--- category__PreferedOrderCat_Fashion <= 0.50
+|   |   |   |   |--- numeric__CouponUsed <= 6.50
+|   |   |   |   |   |--- numeric__OrderCount <= 13.50
+|   |   |   |   |   |   |--- numeric__WarehouseToHome <= 26.50
+|   |   |   |   |   |   |   |--- numeric__OrderAmountHikeFromlastYear <= 23.50
+|   |   |   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |   |   |--- numeric__OrderAmountHikeFromlastYear >  23.50
+|   |   |   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |   |--- numeric__WarehouseToHome >  26.50
+|   |   |   |   |   |   |   |--- numeric__SatisfactionScore <= 4.50
+|   |   |   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |   |   |--- numeric__SatisfactionScore >  4.50
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |--- numeric__OrderCount >  13.50
+|   |   |   |   |   |   |--- numeric__SatisfactionScore <= 3.50
+|   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |--- numeric__SatisfactionScore >  3.50
+|   |   |   |   |   |   |   |--- class: 0
+|   |   |   |   |--- numeric__CouponUsed >  6.50
+|   |   |   |   |   |--- numeric__OrderCount <= 8.50
+|   |   |   |   |   |   |--- category__Gender_Female <= 0.50
+|   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |--- category__Gender_Female >  0.50
+|   |   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |--- numeric__OrderCount >  8.50
+|   |   |   |   |   |   |--- class: 0
+|   |   |   |--- category__PreferedOrderCat_Fashion >  0.50
+|   |   |   |   |--- numeric__SatisfactionScore <= 2.50
+|   |   |   |   |   |--- numeric__WarehouseToHome <= 13.50
+|   |   |   |   |   |   |--- numeric__NumberOfAddress <= 2.50
+|   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |--- numeric__NumberOfAddress >  2.50
+|   |   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |--- numeric__WarehouseToHome >  13.50
+|   |   |   |   |   |   |--- numeric__DaySinceLastOrder <= 2.50
+|   |   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |   |--- numeric__DaySinceLastOrder >  2.50
+|   |   |   |   |   |   |   |--- numeric__NumberOfAddress <= 5.50
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |   |--- numeric__NumberOfAddress >  5.50
+|   |   |   |   |   |   |   |   |--- class: 0
+|   |   |   |   |--- numeric__SatisfactionScore >  2.50
+|   |   |   |   |   |--- category__CityTier_2 <= 0.50
+|   |   |   |   |   |   |--- numeric__CashbackAmount <= 173.77
+|   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |--- numeric__CashbackAmount >  173.77
+|   |   |   |   |   |   |   |--- numeric__CashbackAmount <= 175.92
+|   |   |   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |   |   |--- numeric__CashbackAmount >  175.92
+|   |   |   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |--- category__CityTier_2 >  0.50
+|   |   |   |   |   |   |--- class: 1
+|   |--- numeric__Complain >  0.50
+|   |   |--- numeric__SatisfactionScore <= 2.50
+|   |   |   |--- numeric__NumberOfAddress <= 8.50
+|   |   |   |   |--- numeric__CashbackAmount <= 123.10
+|   |   |   |   |   |--- class: 1
+|   |   |   |   |--- numeric__CashbackAmount >  123.10
+|   |   |   |   |   |--- category__CityTier_3 <= 0.50
+|   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |--- category__CityTier_3 >  0.50
+|   |   |   |   |   |   |--- class: 0
+|   |   |   |--- numeric__NumberOfAddress >  8.50
+|   |   |   |   |--- numeric__CashbackAmount <= 160.27
+|   |   |   |   |   |--- class: 1
+|   |   |   |   |--- numeric__CashbackAmount >  160.27
+|   |   |   |   |   |--- class: 0
+|   |   |--- numeric__SatisfactionScore >  2.50
+|   |   |   |--- numeric__Tenure <= 21.50
+|   |   |   |   |--- category__PreferedOrderCat_Laptop & Accessory <= 0.50
+|   |   |   |   |   |--- category__MaritalStatus_Single <= 0.50
+|   |   |   |   |   |   |--- numeric__CashbackAmount <= 127.70
+|   |   |   |   |   |   |   |--- numeric__HourSpendOnApp <= 2.50
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |   |--- numeric__HourSpendOnApp >  2.50
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |--- numeric__CashbackAmount >  127.70
+|   |   |   |   |   |   |   |--- numeric__NumberOfAddress <= 5.50
+|   |   |   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |   |   |--- numeric__NumberOfAddress >  5.50
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |--- category__MaritalStatus_Single >  0.50
+|   |   |   |   |   |   |--- category__PreferredPaymentMode_Credit Card <= 0.50
+|   |   |   |   |   |   |   |--- numeric__WarehouseToHome <= 7.50
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |   |--- numeric__WarehouseToHome >  7.50
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |--- category__PreferredPaymentMode_Credit Card >  0.50
+|   |   |   |   |   |   |   |--- class: 0
+|   |   |   |   |--- category__PreferedOrderCat_Laptop & Accessory >  0.50
+|   |   |   |   |   |--- category__CityTier_3 <= 0.50
+|   |   |   |   |   |   |--- numeric__CashbackAmount <= 189.52
+|   |   |   |   |   |   |   |--- category__PreferredLoginDevice_Mobile Phone <= 0.50
+|   |   |   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |   |   |--- category__PreferredLoginDevice_Mobile Phone >  0.50
+|   |   |   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |   |--- numeric__CashbackAmount >  189.52
+|   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |--- category__CityTier_3 >  0.50
+|   |   |   |   |   |   |--- numeric__SatisfactionScore <= 3.50
+|   |   |   |   |   |   |   |--- numeric__DaySinceLastOrder <= 4.50
+|   |   |   |   |   |   |   |   |--- class: 1
+|   |   |   |   |   |   |   |--- numeric__DaySinceLastOrder >  4.50
+|   |   |   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |   |--- numeric__SatisfactionScore >  3.50
+|   |   |   |   |   |   |   |--- numeric__Tenure <= 4.50
+|   |   |   |   |   |   |   |   |--- class: 0
+|   |   |   |   |   |   |   |--- numeric__Tenure >  4.50
+|   |   |   |   |   |   |   |   |--- class: 0
+|   |   |   |--- numeric__Tenure >  21.50
+|   |   |   |   |--- class: 0

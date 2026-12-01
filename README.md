@@ -1,4 +1,29 @@
-# E-commerce customer churn: a guided starting point
+# E-commerce customer churn: models and customer segments
+
+## Current stage: tuned trees, reduced model, and k-means
+
+Start with **[EXTENDED_RESULTS.md](EXTENDED_RESULTS.md)** for verified findings
+and **[EXTENDED_GUIDE.md](EXTENDED_GUIDE.md)** for the reasoning. Open
+`extended_analysis.ipynb` to review saved results or rerun the analysis.
+
+```powershell
+python -m pip install -r requirements.txt
+python extended_analysis.py
+```
+
+The current analysis compares the original tree with tuned full/reduced trees
+using nested group validation. The final reduced candidate uses 15 of 18
+predictors; its performance tradeoffs and unstable feature selection are
+documented. K-means describes two behavioral profiles without using Churn to
+form the clusters. New plots and tables are in `results/extended/`.
+
+The raw workbook and original baseline are retained. No results have been
+published to GitHub automatically. Row-level outputs remain ignored by Git.
+Put the workbook in `data/raw/` as described there; code-only downloads do not
+include it. A saved-results notebook does not require the workbook unless you
+turn on retraining. The rest of this README documents the original stages and
+is retained for learning; references to future models below describe that earlier stage.
+
 
 ## Update: first decision-tree model
 

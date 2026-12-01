@@ -1,0 +1,5 @@
+partition,cluster,records,positive_labels,churn_rate
+historical_test,0,856,154,0.17990654205607476
+historical_test,1,270,36,0.13333333333333333
+train,0,3333,640,0.192019201920192
+train,1,1171,118,0.10076857386848848

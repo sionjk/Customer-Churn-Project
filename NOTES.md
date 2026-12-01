@@ -93,3 +93,21 @@ near-duplicate provenance, and category mappings remain unresolved.
 My interpretation of these results:
 
 My next justified experiment:
+
+## 9. Extended analysis record (December 1, 2026)
+
+Codex implemented the requested k-means and expanded tree analysis. The
+original split/workbook were preserved. Tuning and variable selection use
+nested group validation; the old test set is explicitly secondary context.
+See EXTENDED_RESULTS.md for results, uncertainty, and full/reduced tradeoffs.
+The reduced classifier omits PreferredLoginDevice, Gender, and HourSpendOnApp
+as inputs, retaining the raw columns. k-means uses seven numeric behavior
+variables and selects two clusters without using Churn for fitting/selection.
+
+My interpretation of the precision/recall tradeoff:
+
+Why the variable evidence does or does not justify omission:
+
+What the clusters tell me, and what they cannot establish:
+
+Methods/libraries outside my class that I need to disclose:

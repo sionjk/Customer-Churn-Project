@@ -1,0 +1,121 @@
+[
+  {
+    "fold": 1,
+    "selected_features": [
+      "Tenure",
+      "CityTier",
+      "PreferredPaymentMode",
+      "SatisfactionScore",
+      "MaritalStatus",
+      "NumberOfAddress",
+      "Complain",
+      "DaySinceLastOrder",
+      "CashbackAmount"
+    ],
+    "full_settings": {
+      "tree__class_weight": null,
+      "tree__max_depth": 8,
+      "tree__min_samples_leaf": 20
+    },
+    "reduced_settings": {
+      "tree__class_weight": null,
+      "tree__max_depth": 8,
+      "tree__min_samples_leaf": 20
+    }
+  },
+  {
+    "fold": 2,
+    "selected_features": [
+      "Tenure",
+      "DaySinceLastOrder",
+      "CashbackAmount"
+    ],
+    "full_settings": {
+      "tree__class_weight": "balanced",
+      "tree__max_depth": 3,
+      "tree__min_samples_leaf": 40
+    },
+    "reduced_settings": {
+      "tree__class_weight": "balanced",
+      "tree__max_depth": 3,
+      "tree__min_samples_leaf": 10
+    }
+  },
+  {
+    "fold": 3,
+    "selected_features": [
+      "Tenure",
+      "PreferredLoginDevice",
+      "CityTier",
+      "WarehouseToHome",
+      "PreferredPaymentMode",
+      "Gender",
+      "PreferedOrderCat",
+      "SatisfactionScore",
+      "MaritalStatus",
+      "NumberOfAddress",
+      "Complain",
+      "OrderAmountHikeFromlastYear",
+      "CouponUsed",
+      "DaySinceLastOrder",
+      "CashbackAmount"
+    ],
+    "full_settings": {
+      "tree__class_weight": null,
+      "tree__max_depth": 8,
+      "tree__min_samples_leaf": 10
+    },
+    "reduced_settings": {
+      "tree__class_weight": null,
+      "tree__max_depth": 8,
+      "tree__min_samples_leaf": 10
+    }
+  },
+  {
+    "fold": 4,
+    "selected_features": [
+      "Tenure",
+      "CityTier",
+      "WarehouseToHome",
+      "PreferredPaymentMode",
+      "PreferedOrderCat",
+      "SatisfactionScore",
+      "MaritalStatus",
+      "NumberOfAddress",
+      "Complain",
+      "CouponUsed",
+      "OrderCount",
+      "DaySinceLastOrder",
+      "CashbackAmount"
+    ],
+    "full_settings": {
+      "tree__class_weight": "balanced",
+      "tree__max_depth": 8,
+      "tree__min_samples_leaf": 10
+    },
+    "reduced_settings": {
+      "tree__class_weight": "balanced",
+      "tree__max_depth": 8,
+      "tree__min_samples_leaf": 10
+    }
+  },
+  {
+    "fold": 5,
+    "selected_features": [
+      "Tenure",
+      "NumberOfAddress",
+      "Complain",
+      "DaySinceLastOrder"
+    ],
+    "full_settings": {
+      "tree__class_weight": null,
+      "tree__max_depth": 6,
+      "tree__min_samples_leaf": 40
+    },
+    "reduced_settings": {
+      "tree__class_weight": null,
+      "tree__max_depth": 6,
+      "tree__min_samples_leaf": 10
+    }
+  }
+]

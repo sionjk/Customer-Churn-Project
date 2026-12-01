@@ -1,3 +1,5 @@
+> Historical first-model stage. For the December 1 tree comparison, reduced model, and completed k-means analysis, see [EXTENDED_RESULTS.md](EXTENDED_RESULTS.md) and [EXTENDED_GUIDE.md](EXTENDED_GUIDE.md).
+
 # First model: what it does and how to use it
 
 This is a baseline decision-tree classifier for the recorded `Churn` outcome.

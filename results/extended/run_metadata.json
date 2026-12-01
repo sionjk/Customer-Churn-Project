@@ -1,0 +1,207 @@
+{
+  "run_date": "2026-12-01",
+  "source_sha256": "db70f1e34bc5326887ea3fb3d2a0854e82c577d55ef3a76fdfb25328631bd44d",
+  "rows": 5630,
+  "train_rows": 4504,
+  "test_rows": 1126,
+  "profile_groups": 5074,
+  "seed": 42,
+  "grid": {
+    "tree__max_depth": [
+      3,
+      4,
+      6,
+      8
+    ],
+    "tree__min_samples_leaf": [
+      10,
+      20,
+      40
+    ],
+    "tree__class_weight": [
+      null,
+      "balanced"
+    ]
+  },
+  "outer_folds": 5,
+  "inner_folds": 3,
+  "python": "3.14.7",
+  "numpy": "2.5.5",
+  "pandas": "3.0.1",
+  "sklearn": "1.9.1",
+  "matplotlib": "3.11.2",
+  "test_status": "Reused historical baseline test; not a new untouched evaluation. Choices use training-validation only.",
+  "trees": {
+    "recommended_model": "tuned_reduced",
+    "selected_features": [
+      "Tenure",
+      "CityTier",
+      "WarehouseToHome",
+      "PreferredPaymentMode",
+      "NumberOfDeviceRegistered",
+      "PreferedOrderCat",
+      "SatisfactionScore",
+      "MaritalStatus",
+      "NumberOfAddress",
+      "Complain",
+      "OrderAmountHikeFromlastYear",
+      "CouponUsed",
+      "OrderCount",
+      "DaySinceLastOrder",
+      "CashbackAmount"
+    ],
+    "dropped_features": [
+      "PreferredLoginDevice",
+      "Gender",
+      "HourSpendOnApp"
+    ],
+    "full_settings": {
+      "tree__class_weight": "balanced",
+      "tree__max_depth": 8,
+      "tree__min_samples_leaf": 10
+    },
+    "reduced_settings": {
+      "tree__class_weight": null,
+      "tree__max_depth": 8,
+      "tree__min_samples_leaf": 10
+    },
+    "paired_reduced_minus_full_f1_mean": -0.0008424913551042135,
+    "paired_reduced_minus_full_f1_sd": 0.037564599817005176,
+    "reduced_minus_full_recall_mean": 0.018412338794004834,
+    "recommendation_rule": "Reduced if outer mean F1 is within 0.01 and recall within 0.03 of full; pragmatic, not an equivalence test.",
+    "selection_rule": "Inner mean permutation F1 drop >=0.003, positive in >=2 of 3 folds; minimum two features.",
+    "nested_cv_summary": [
+      {
+        "model": "majority_baseline",
+        "accuracy_mean": 0.8317052657541003,
+        "accuracy_std": 0.0005607866627459725,
+        "balanced_accuracy_mean": 0.5,
+        "balanced_accuracy_std": 0.0,
+        "precision_mean": 0.0,
+        "precision_std": 0.0,
+        "recall_mean": 0.0,
+        "recall_std": 0.0,
+        "f1_mean": 0.0,
+        "f1_std": 0.0
+      },
+      {
+        "model": "original_tree",
+        "accuracy_mean": 0.8108383277839438,
+        "accuracy_std": 0.02961644294519996,
+        "balanced_accuracy_mean": 0.8088973287027063,
+        "balanced_accuracy_std": 0.01626963359007655,
+        "precision_mean": 0.4697773412867631,
+        "precision_std": 0.04806235373470183,
+        "recall_mean": 0.8060125479261068,
+        "recall_std": 0.05078196407825085,
+        "f1_mean": 0.5909560236993752,
+        "f1_std": 0.029268853808054773
+      },
+      {
+        "model": "tuned_full",
+        "accuracy_mean": 0.8747769145394007,
+        "accuracy_std": 0.018604162124196168,
+        "balanced_accuracy_mean": 0.7801032065215958,
+        "balanced_accuracy_std": 0.046629785930128904,
+        "precision_mean": 0.6512181513616963,
+        "precision_std": 0.09831417398768062,
+        "recall_mean": 0.637364935517602,
+        "recall_std": 0.1333271231905359,
+        "f1_mean": 0.6287821372286968,
+        "f1_std": 0.035594420928016554
+      },
+      {
+        "model": "tuned_reduced",
+        "accuracy_mean": 0.869447280799112,
+        "accuracy_std": 0.023012025692940988,
+        "balanced_accuracy_mean": 0.7842364787223366,
+        "balanced_accuracy_std": 0.039488887799386654,
+        "precision_mean": 0.6255574012550758,
+        "precision_std": 0.09855108819878121,
+        "recall_mean": 0.6557772743116068,
+        "recall_std": 0.1179627236802452,
+        "f1_mean": 0.6279396458735926,
+        "f1_std": 0.03305545557568312
+      }
+    ],
+    "historical_test_metrics": [
+      {
+        "model": "original_tree",
+        "accuracy": 0.7557726465364121,
+        "balanced_accuracy": 0.7733974358974359,
+        "precision": 0.390745501285347,
+        "recall": 0.8,
+        "f1": 0.5250431778929189
+      },
+      {
+        "model": "tuned_full",
+        "accuracy": 0.8383658969804618,
+        "balanced_accuracy": 0.8188821412505622,
+        "precision": 0.5136986301369864,
+        "recall": 0.7894736842105263,
+        "f1": 0.6224066390041494
+      },
+      {
+        "model": "tuned_reduced",
+        "accuracy": 0.8765541740674956,
+        "balanced_accuracy": 0.7684435447593343,
+        "precision": 0.6424581005586593,
+        "recall": 0.6052631578947368,
+        "f1": 0.6233062330623306
+      },
+      {
+        "model": "majority_baseline",
+        "accuracy": 0.8312611012433393,
+        "balanced_accuracy": 0.5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    ]
+  },
+  "clustering": {
+    "features": [
+      "Tenure",
+      "HourSpendOnApp",
+      "OrderAmountHikeFromlastYear",
+      "CouponUsed",
+      "OrderCount",
+      "DaySinceLastOrder",
+      "CashbackAmount"
+    ],
+    "selected_k": 2,
+    "silhouette": 0.29222302985484155,
+    "minimum_seed_ari": 0.9943828351985232,
+    "k_rule": "Maximum training silhouette among k=2..8 with all training clusters >=5%, smaller k breaks ties; if none eligible, maximize silhouette.",
+    "rates": [
+      {
+        "partition": "historical_test",
+        "cluster": 0,
+        "records": 856,
+        "positive_labels": 154,
+        "churn_rate": 0.17990654205607476
+      },
+      {
+        "partition": "historical_test",
+        "cluster": 1,
+        "records": 270,
+        "positive_labels": 36,
+        "churn_rate": 0.13333333333333333
+      },
+      {
+        "partition": "train",
+        "cluster": 0,
+        "records": 3333,
+        "positive_labels": 640,
+        "churn_rate": 0.192019201920192
+      },
+      {
+        "partition": "train",
+        "cluster": 1,
+        "records": 1171,
+        "positive_labels": 118,
+        "churn_rate": 0.10076857386848848
+      }
+    ]
+  }
+}
