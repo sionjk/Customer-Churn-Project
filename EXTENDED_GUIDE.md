@@ -1,8 +1,10 @@
+> A final multi-model comparison is now available in [FINAL_MODEL_RESULTS.md](FINAL_MODEL_RESULTS.md). This document preserves the earlier stage; its single-tree reduction is not the final ensemble feature set.
+
 # Decision trees, reduced predictors, and customer segments
 
-Run `python extended_analysis.py` from the project folder, or open
-`extended_analysis.ipynb`. The notebook displays saved results by default; its
-optional training cell reruns the same script. Install `requirements.txt` in
+Run `python extended_analysis.py` from the project folder. Review the saved
+k-means results in `final_analysis.ipynb` and the reduced-tree experiment
+in `EXTENDED_RESULTS.md` and `results/extended/`. Install `requirements.txt` in
 your chosen environment first. The Excel workbook belongs in `data/raw/`.
 
 The code uses the same libraries as the first model. NumPy is now listed as a

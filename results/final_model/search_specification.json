@@ -1,0 +1,106 @@
+{
+  "course_methods": [
+    "decision_tree",
+    "random_forest",
+    "k_means"
+  ],
+  "segmentation": "K-means describes behavior; it is not a competing churn classifier.",
+  "family_selection": "Highest mean outer F1 among course-covered classifiers; exact ties broken by average precision then family name.",
+  "candidate_selection": "Highest pooled inner OOF F1 at a threshold in the declared grid; AP breaks candidate ties.",
+  "thresholds": [
+    0.1,
+    0.125,
+    0.15,
+    0.175,
+    0.2,
+    0.225,
+    0.25,
+    0.275,
+    0.3,
+    0.325,
+    0.35,
+    0.375,
+    0.4,
+    0.425,
+    0.45,
+    0.475,
+    0.5,
+    0.525,
+    0.55,
+    0.575,
+    0.6,
+    0.625,
+    0.65,
+    0.675,
+    0.7,
+    0.725,
+    0.75,
+    0.775,
+    0.8,
+    0.825,
+    0.85,
+    0.875,
+    0.9
+  ],
+  "families": {
+    "decision_tree": [
+      {
+        "max_depth": 4,
+        "min_samples_leaf": 20,
+        "class_weight": "balanced"
+      },
+      {
+        "max_depth": 8,
+        "min_samples_leaf": 10,
+        "class_weight": "balanced"
+      },
+      {
+        "max_depth": 8,
+        "min_samples_leaf": 10,
+        "class_weight": null
+      }
+    ],
+    "random_forest": [
+      {
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "class_weight": "balanced_subsample",
+        "n_estimators": 300
+      },
+      {
+        "max_depth": null,
+        "min_samples_leaf": 2,
+        "class_weight": null,
+        "n_estimators": 300
+      },
+      {
+        "max_depth": 12,
+        "min_samples_leaf": 3,
+        "class_weight": "balanced_subsample",
+        "n_estimators": 300
+      }
+    ]
+  },
+  "features": [
+    "Tenure",
+    "PreferredLoginDevice",
+    "CityTier",
+    "WarehouseToHome",
+    "PreferredPaymentMode",
+    "Gender",
+    "HourSpendOnApp",
+    "NumberOfDeviceRegistered",
+    "PreferedOrderCat",
+    "SatisfactionScore",
+    "MaritalStatus",
+    "NumberOfAddress",
+    "Complain",
+    "OrderAmountHikeFromlastYear",
+    "CouponUsed",
+    "OrderCount",
+    "DaySinceLastOrder",
+    "CashbackAmount"
+  ],
+  "source_sha256": "db70f1e34bc5326887ea3fb3d2a0854e82c577d55ef3a76fdfb25328631bd44d",
+  "seed": 42
+}

@@ -12,3 +12,5 @@ results/extended/test_predictions.csv
 results/extended/oof_predictions.csv
 results/extended/split_assignments.csv
 results/extended/cluster_assignments.csv
+# Final-stage row-level predictions and cross-validation model cache stay local.
+results/final_model/local/

@@ -1,0 +1,4 @@
+candidate,settings,threshold,inner_f1,inner_average_precision
+0,"{'max_depth': None, 'min_samples_leaf': 1, 'class_weight': 'balanced_subsample', 'n_estimators': 300}",0.325,0.8113329040566645,0.8704523855427073
+1,"{'max_depth': None, 'min_samples_leaf': 2, 'class_weight': None, 'n_estimators': 300}",0.35,0.7841352405721717,0.8475033253175427
+2,"{'max_depth': 12, 'min_samples_leaf': 3, 'class_weight': 'balanced_subsample', 'n_estimators': 300}",0.475,0.7557840616966581,0.818548711934539

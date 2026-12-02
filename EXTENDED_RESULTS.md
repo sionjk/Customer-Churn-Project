@@ -1,3 +1,5 @@
+> A final multi-model comparison is now available in [FINAL_MODEL_RESULTS.md](FINAL_MODEL_RESULTS.md). This document preserves the earlier stage; its single-tree reduction is not the final ensemble feature set.
+
 # Extended analysis: trees, reduction, and k-means
 
 Verified run: December 1, 2026. The tree comparison improves average F1 over
@@ -207,11 +209,11 @@ reproduced the original split and baseline test metrics, and verified the raw
 workbook hash was unchanged. Counts and saved metric calculations were checked
 against row-level outputs. Source SHA-256: `db70f1e34bc5326887ea3fb3d2a0854e82c577d55ef3a76fdfb25328631bd44d`.
 
-Start with `extended_analysis.ipynb`; read `EXTENDED_GUIDE.md` alongside the
-commented `extended_analysis.py`. New tables and PNG figures are under
-`results/extended/`. The original baseline and personal notes remain available.
-The saved-results notebook can be read immediately and rerun without retraining;
-set RUN_ANALYSIS=True only when deliberately regenerating model outputs.
+Read `EXTENDED_GUIDE.md` alongside the commented `extended_analysis.py`.
+Tables, tree diagrams, rules, and PNG figures are under `results/extended/`.
+The original-tree comparison and personal notes remain available.
+Review k-means alongside the final classifier in `final_analysis.ipynb`;
+its saved results can be viewed without retraining.
 
 No new library family was needed: NumPy, pandas, openpyxl, scikit-learn, and
 matplotlib. Add nested validation, silhouette, and ARI to your methods disclosure

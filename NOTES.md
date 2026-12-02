@@ -111,3 +111,39 @@ Why the variable evidence does or does not justify omission:
 What the clusters tell me, and what they cannot establish:
 
 Methods/libraries outside my class that I need to disclose:
+
+## 10. Superseded experiment (December 1, 2026; not the course submission)
+
+Codex compared five model families with nested group validation and training-only
+threshold tuning. Histogram gradient boosting was selected by mean outer F1
+(0.8251 versus random forest 0.8159). Final settings: 200 iterations, 31 maximum
+leaves, learning rate 0.05, L2=1, cutoff 0.35, and all 18 predictor columns.
+The old test set remains historical context: F1 0.7969, 155 true positives,
+35 missed positives, and 44 false alerts. The raw source and original split
+were preserved. The saved pipeline supports scoring new CSV/Excel files.
+
+My explanation of the choice and its tradeoffs:
+
+Why the earlier reduced-tree subset is not automatically valid for this model:
+
+Methods outside class to disclose:
+
+My contribution and final interpretation:
+
+## 11. Course-aligned final classifier (December 2, 2026)
+
+The user confirmed decision trees, random forests, and k-means as the three
+course-covered analytical methods. The prior final recommendation in section 10
+is superseded. Codex restricted the active comparison to the two eligible
+classifier families and refitted the random forest. K-means remains the
+separate segmentation method. Mean validation F1: 0.8159;
+historical-test F1: 0.8093; cutoff: 0.325.
+The raw data, original split, and prior decision-tree/k-means stages remain intact.
+
+My explanation of the choice and its tradeoffs:
+
+Why the earlier reduced-tree subset is not automatically valid for this model:
+
+Methods outside class to disclose:
+
+My contribution and final interpretation:

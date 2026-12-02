@@ -2,7 +2,7 @@
 
 Run: python first_model.py
 Outputs: results/first_model/ (replaced on rerun). The source workbook is read-only.
-Read MODEL_GUIDE.md for the reasoning, assumptions, and interpretation.
+Read EXTENDED_GUIDE.md for the baseline comparison and shared methodology.
 """
 from pathlib import Path
 import hashlib

@@ -1,0 +1,8 @@
+variable,level,records,positive_labels,positive_fraction
+Tenure quartile,"(-0.001, 2.0]",1099,531,0.48316651501364877
+Tenure quartile,"(2.0, 9.0]",1199,78,0.06505421184320268
+Tenure quartile,"(9.0, 16.0]",1027,61,0.05939629990262902
+Tenure quartile,"(16.0, 61.0]",982,36,0.03665987780040733
+Tenure quartile,Missing,197,52,0.2639593908629442
+Complain,0,3227,356,0.110319181902696
+Complain,1,1277,402,0.31480031323414254
