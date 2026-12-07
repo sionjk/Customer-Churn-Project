@@ -4,6 +4,12 @@ Run: python final_model.py
 All tuning, including the classification threshold, stays within training data.
 The historical test split is evaluated only after the selection is frozen.
 K-means in extended_analysis.py supplies the separate segmentation method.
+
+Reading order: prepare_inputs -> candidates -> select_inside_training -> run.
+X means predictor columns; y means the recorded 0/1 churn outcome. A fold is
+a temporary training/validation split. OOF means out-of-fold: each score was
+produced by a model that did not train on that customer's validation fold.
+Outputs include the fitted model, comparison tables, and diagnostic charts.
 """
 from datetime import datetime, timezone
 import hashlib
@@ -37,11 +43,19 @@ THRESHOLDS = np.round(np.arange(.10, .901, .025), 3)
 
 
 def json_write(path, obj):
+    """Write a JSON-compatible object as readable metadata at the given path."""
     path.write_text(json.dumps(obj, indent=2), encoding='utf-8')
 
 
 def prepare_inputs(frame, features):
-    """Apply only type normalization; learned transformations live in the pipeline."""
+    """Return a copy of the required predictors in their saved column order.
+
+    frame is a customer table; features is the required list of column names.
+    Validate numeric values and normalize category types, leaving missing
+    cells for the pipeline. Medians and category encodings are learned during
+    fitting, never here. Extra columns such as CustomerID and Churn are omitted.
+    This helper is also used by predict_churn.py for consistent new inputs.
+    """
     missing = [c for c in features if c not in frame.columns]
     if missing:
         raise ValueError(f'Missing required input columns: {missing}')
@@ -64,16 +78,26 @@ def prepare_inputs(frame, features):
 
 
 def candidates(columns):
-    """Only the user-confirmed classification methods are eligible."""
+    """Return three unfitted pipelines for each eligible classifier family.
+
+    columns specifies the input features. Each candidate pairs its settings
+    with a pipeline that learns preprocessing and then fits a classifier.
+    Only decision trees and random forests compete here; k-means is separate.
+    """
     preprocess = make_model(columns).named_steps['prepare']
     families = {}
     def add(family, setting, estimator):
+        """Attach an independent preprocessor and register this candidate."""
         steps = [('prepare', clone(preprocess))]
         steps.append(('classifier', estimator))
         families.setdefault(family, []).append((setting, Pipeline(steps)))
+    # Depth limits tree complexity; minimum leaf size limits very small groups.
+    # Class weights give the minority outcome more influence during fitting.
     for depth, leaf, weight in [(4, 20, 'balanced'), (8, 10, 'balanced'), (8, 10, None)]:
         setting = {'max_depth': depth, 'min_samples_leaf': leaf, 'class_weight': weight}
         add('decision_tree', setting, DecisionTreeClassifier(**setting, random_state=SEED))
+    # Each forest averages 300 trees. sqrt restricts the features considered
+    # at each split; balanced_subsample recomputes weights per bootstrap sample.
     for depth, leaf, weight in [(None, 1, 'balanced_subsample'), (None, 2, None), (12, 3, 'balanced_subsample')]:
         setting = {'max_depth': depth, 'min_samples_leaf': leaf, 'class_weight': weight, 'n_estimators': 300}
         add('random_forest', setting, RandomForestClassifier(**setting, max_features='sqrt', random_state=SEED, n_jobs=2))
@@ -81,7 +105,15 @@ def candidates(columns):
 
 
 def evaluate(y, probability, threshold, sample_weight=None):
+    """Return classification and score-quality metrics for known outcomes.
+
+    y contains actual labels and probability contains Churn=1 scores in the
+    same row order. threshold converts scores to labels. Optional row weights
+    represent repeated group draws in the bootstrap uncertainty calculation.
+    F1 balances precision and recall; AUC/AP assess ranking across cutoffs.
+    """
     pred = (np.asarray(probability) >= threshold).astype(int)
+    # TN = correct non-churn, FP = false alert, FN = missed churn, TP = caught churn.
     tn, fp, fn, tp = confusion_matrix(y, pred, labels=[0, 1], sample_weight=sample_weight).ravel()
     return {'accuracy': accuracy_score(y, pred, sample_weight=sample_weight),
             'balanced_accuracy': balanced_accuracy_score(y, pred, sample_weight=sample_weight),
@@ -97,6 +129,12 @@ def evaluate(y, probability, threshold, sample_weight=None):
 
 
 def threshold_table(y, p):
+    """Return F1, precision, recall, and alert share for each preset cutoff.
+
+    The caller supplies training OOF scores p and matching labels y. The grid
+    runs from 0.100 to 0.900 in steps of 0.025. A lower cutoff flags more rows,
+    generally trading greater recall for more false alerts.
+    """
     rows = []
     for t in THRESHOLDS:
         pred = p >= t
@@ -107,13 +145,23 @@ def threshold_table(y, p):
 
 
 def select_inside_training(X, y, groups, variants, seed):
-    """OOF scores pick a setting and cutoff; an outer fold must evaluate them."""
+    """Choose a candidate and cutoff using only the supplied training portion.
+
+    X/y are predictors/outcomes; groups keeps identical profiles together.
+    variants contains the settings and unfitted pipelines for one family.
+    Three inner folds supply OOF scores for each candidate. Return the best
+    candidate's template, scores, and cutoff curve, plus all trial summaries.
+    Because these scores drive selection, a separate outer fold is needed
+    to evaluate the chosen procedure; inner scores are optimistic diagnostics.
+    """
     folds = group_folds(X, y, groups, 3, seed)
     trials = []
     best = None
     for candidate, (settings, template) in enumerate(variants):
+        # Fill each position once with a score from its held-out inner fold.
         p = np.full(len(y), np.nan)
         for fit, val in folds:
+            # clone starts fresh, so learned medians/encodings cannot cross folds.
             model = clone(template).fit(X.iloc[fit], y.iloc[fit])
             p[val] = model.predict_proba(X.iloc[val])[:, 1]
         assert np.isfinite(p).all()
@@ -125,6 +173,7 @@ def select_inside_training(X, y, groups, variants, seed):
         record = {'candidate': candidate, 'settings': settings, 'threshold': float(picked.threshold),
                   'inner_f1': float(picked.f1), 'inner_average_precision': float(ap)}
         trials.append(record)
+        # Maximize F1, then average precision; prefer the earlier candidate on ties.
         key = (picked.f1, ap, -candidate)
         if best is None or key > best['key']:
             best = {'key': key, 'record': record, 'template': template, 'oof_probability': p, 'curve': curve}
@@ -132,6 +181,11 @@ def select_inside_training(X, y, groups, variants, seed):
 
 
 def audit_data(raw):
+    """Save column missingness/types and return overall dataset counts.
+
+    raw is the unmodified workbook table. This is a descriptive audit, not
+    a cleaning step or a measure of prediction quality.
+    """
     audit = pd.DataFrame({'dtype': raw.dtypes.astype(str), 'missing_count': raw.isna().sum(),
                           'missing_percent': 100 * raw.isna().mean(), 'distinct_observed': raw.nunique()})
     audit.to_csv(OUT / 'data_audit.csv')
@@ -142,7 +196,14 @@ def audit_data(raw):
 
 
 def permutation_review(fold_models, X, y, folds, family):
-    """Describe the selected family's reliance, not a post-hoc feature selector."""
+    """Measure how the selected family's held-out scores depend on each input.
+
+    Use saved outer-fold models and their frozen cutoffs. Shuffle each original
+    column five times per validation fold and record the drop in F1 and AP.
+    Save individual repeats and return a summary across fold means. Positive
+    drops suggest predictive reliance, not causation or statistical significance.
+    This review does not remove features or refit the selected model.
+    """
     rows = []
     for fold, (_, val) in enumerate(folds, 1):
         entry = fold_models[(fold, family)]
@@ -155,6 +216,7 @@ def permutation_review(fold_models, X, y, folds, family):
         for feature in X.columns:
             for repeat in range(5):
                 changed = vx.copy()
+                # Shuffle before encoding, so all levels of one category move together.
                 changed[feature] = rng.permutation(changed[feature].to_numpy())
                 p = model.predict_proba(changed)[:, 1]
                 rows.append({'fold': fold, 'feature': feature, 'repeat': repeat + 1,
@@ -162,6 +224,7 @@ def permutation_review(fold_models, X, y, folds, family):
                              'ap_drop': base_ap - average_precision_score(vy, p)})
         print(f'Winner feature review: fold {fold}/5 complete.', flush=True)
     detail = pd.DataFrame(rows)
+    # Average repeats within each fold first; SD then describes variation across folds.
     by_fold = detail.groupby(['feature', 'fold'])[['f1_drop', 'ap_drop']].mean().reset_index()
     review = by_fold.groupby('feature').agg(f1_drop_mean=('f1_drop', 'mean'), f1_drop_sd=('f1_drop', 'std'),
                                            ap_drop_mean=('ap_drop', 'mean'), ap_drop_sd=('ap_drop', 'std'))
@@ -177,12 +240,16 @@ def group_bootstrap(y, p, threshold, groups):
 
     Resample whole original-profile groups. This does not account for retraining,
     family selection, near-duplicate dependence, or historical test exposure.
+    Inputs are labels, fixed scores/cutoff, and aligned group IDs. Save the
+    2.5th/97.5th percentiles of valid draws as approximate 95% intervals.
     """
     codes, unique = pd.factorize(groups)
     rng = np.random.default_rng(SEED)
     records = []
     for _ in range(500):
+        # Give every row in a group the same multiplicity instead of copying rows.
         weights = np.bincount(rng.integers(0, len(unique), len(unique)), minlength=len(unique))[codes]
+        # ROC AUC requires both outcomes to be represented in a draw.
         if len(np.unique(np.asarray(y)[weights > 0])) < 2:
             continue
         records.append(evaluate(y, p, threshold, weights))
@@ -194,8 +261,16 @@ def group_bootstrap(y, p, threshold, groups):
 
 
 def save_final_diagnostics(y, p, threshold, oof_y, oof_p, inner_curve, review, summary, groups):
+    """Save interpretation tables/plots and return historical-test metrics.
+
+    y/p/groups describe historical test rows. oof_y/oof_p describe outer
+    validation predictions, and inner_curve records training cutoff selection.
+    review and summary supply feature and model comparisons. These sources
+    stay distinct in the charts: test results do not choose the final cutoff.
+    """
     historical = evaluate(y, p, threshold)
     pd.Series(historical, name='value').to_csv(OUT / 'historical_test_metrics.csv', index_label='metric')
+    # The conventional 0.50 cutoff is a comparison only, not a new selection step.
     pd.Series(evaluate(y, p, .5), name='value').to_csv(OUT / 'historical_test_default_cutoff.csv', index_label='metric')
     matrix = confusion_matrix(y, p >= threshold, labels=[0, 1])
     pd.DataFrame(matrix, index=['actual_0', 'actual_1'], columns=['predicted_0', 'predicted_1']).to_csv(OUT / 'confusion_matrix.csv')
@@ -247,6 +322,7 @@ def save_final_diagnostics(y, p, threshold, oof_y, oof_p, inner_curve, review, s
     ax.legend(); fig.tight_layout(); fig.savefig(OUT / 'calibration.png', dpi=180); plt.close(fig)
     # Ranking utility, not causal uplift or financial return.
     ranked = pd.DataFrame({'actual': np.asarray(y), 'score': p}).sort_values('score', ascending=False, kind='stable')
+    # Estimate how many recorded positives appear in the top 10%, 20%, and 30%.
     rows = []
     for fraction in [.1, .2, .3]:
         n = int(np.ceil(len(y) * fraction)); positives = int(ranked.iloc[:n].actual.sum())
@@ -258,14 +334,26 @@ def save_final_diagnostics(y, p, threshold, oof_y, oof_p, inner_curve, review, s
 
 
 def run():
+    """Run the full comparison from the local workbook and return the final choice.
+
+    Reproduce the original split, evaluate candidate procedures within training,
+    fit the selected family, then report historical-test results. Write model,
+    plots, and aggregate tables under results/final_model/; customer-level
+    predictions and fold-model caches stay in its Git-ignored local/ folder.
+    Reruns replace generated files. The source workbook is never edited.
+    """
+    # 1. Read and validate the source. The hash identifies the exact input file.
     OUT.mkdir(parents=True, exist_ok=True); LOCAL.mkdir(exist_ok=True)
     source_hash = hashlib.sha256(DATA.read_bytes()).hexdigest()
     raw = pd.read_excel(DATA, sheet_name='E Comm', engine='openpyxl')
     assert raw.CustomerID.is_unique and raw.CustomerID.notna().all()
     assert raw.Churn.notna().all() and raw.Churn.isin([0, 1]).all()
     features = raw.columns.drop(['CustomerID', 'Churn']).tolist()
+    # Exact matches on all predictors stay together, even if their labels differ.
+    # Grouping does not delete rows and does not detect near-duplicate customers.
     groups = raw[features].groupby(features, dropna=False, sort=False).ngroup()
     X = prepare_inputs(raw, features); y = raw.Churn.astype(int)
+    # Always take the first seeded fold as test, not whichever split scores best.
     train_idx, test_idx = group_folds(X, y, groups, 5, SEED)[0]
     Xtr, ytr, gtr = X.iloc[train_idx], y.iloc[train_idx], groups.iloc[train_idx]
     Xte, yte = X.iloc[test_idx], y.iloc[test_idx]
@@ -287,6 +375,8 @@ def run():
             'thresholds': THRESHOLDS.tolist(), 'families': {k: [s for s, _ in v] for k, v in variants.items()},
             'features': features, 'source_sha256': source_hash, 'seed': SEED}
     json_write(OUT / 'search_specification.json', spec)
+    # 2. Outer folds evaluate choices made exclusively inside their training rows.
+    # The historical test rows are not involved in these tuning/comparison loops.
     for fold, (fit, val) in enumerate(outer, 1):
         for family, family_variants in variants.items():
             chosen, trials = select_inside_training(Xtr.iloc[fit], ytr.iloc[fit], gtr.iloc[fit],
@@ -316,6 +406,7 @@ def run():
     summary = metrics.groupby('model')[metric_names].agg(['mean', 'std'])
     summary.columns = ['_'.join(c) for c in summary.columns]
     summary = summary.sort_values(['f1_mean', 'average_precision_mean'], ascending=False)
+    # Only the two eligible families can win; fixed baselines provide context.
     winner = summary.loc[list(variants)].reset_index().sort_values(
         ['f1_mean', 'average_precision_mean', 'model'], ascending=[False, False, True]).iloc[0]['model']
     summary.to_csv(OUT / 'nested_cv_summary.csv')
@@ -326,6 +417,7 @@ def run():
     oof.to_csv(LOCAL / 'oof_predictions.csv', index=False)
     joblib.dump(fold_models, LOCAL / 'outer_models.joblib', compress=3)
     # Freeze the winner before opening historical test outcomes for scoring.
+    # 3. Repeat inner selection on all training rows, then fit once on those rows.
     print(f'Selected family from training-validation: {winner}', flush=True)
     chosen, trials = select_inside_training(Xtr, ytr, gtr, variants[winner], SEED + 200)
     final = clone(chosen['template']).fit(Xtr, ytr)
@@ -341,9 +433,12 @@ def run():
     bundle = {'pipeline': final, 'threshold': threshold, 'features': features,
               'categorical': CATEGORICAL, 'metadata': frozen, 'sklearn_version': sklearn.__version__}
     joblib.dump(bundle, OUT / 'final_model.joblib', compress=3)
+    # Save preprocessing together with the classifier, then check reload consistency.
     restored = joblib.load(OUT / 'final_model.joblib')
     assert np.allclose(final.predict_proba(Xte), restored['pipeline'].predict_proba(Xte))
 
+    # 4. Explain the chosen procedure and evaluate the frozen historical-test model.
+    # This test was viewed in earlier stages; it is not a fresh external evaluation.
     review = permutation_review(fold_models, Xtr, ytr, outer, winner)
     winner_oof = oof[oof.model == winner].sort_values('row_index')
     ptest = final.predict_proba(Xte)[:, 1]
@@ -361,6 +456,7 @@ def run():
             rows.append({'cluster': int(c), 'records': len(part), 'positives': int(part.actual.sum()),
                          **evaluate(part.actual, part.score, threshold)})
         pd.DataFrame(rows).to_csv(OUT / 'historical_test_cluster_metrics.csv', index=False)
+    # Compare records with/without missing inputs to look for uneven performance.
     missing = raw.iloc[test_idx][features].isna().any(axis=1).to_numpy()
     rows = []
     for value in [False, True]:
@@ -368,6 +464,7 @@ def run():
         rows.append({'any_input_missing': value, 'records': int(mask.sum()),
                      **evaluate(yte.iloc[np.flatnonzero(mask)], ptest[mask], threshold)})
     pd.DataFrame(rows).to_csv(OUT / 'historical_test_missingness_metrics.csv', index=False)
+    # Training-fit scores help reveal overfitting; they are not generalization scores.
     train_scores = evaluate(ytr, final.predict_proba(Xtr)[:, 1], threshold)
     json_write(OUT / 'run_metadata.json', {'analysis_version_date': '2026-12-02',
         'course_methods': ['decision_tree', 'random_forest', 'k_means'],

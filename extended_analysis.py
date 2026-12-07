@@ -3,6 +3,11 @@
 Run: python extended_analysis.py
 Read EXTENDED_GUIDE.md for a plain-language walkthrough. The original workbook
 and first_model results are preserved. Only results/extended/ is refreshed.
+
+This script has two separate jobs: compare full/reduced decision trees, and
+describe behavior groups with k-means. Clusters are not predictor inputs to
+the trees or the final forest. X means predictors; y means the churn label.
+run() loads the data and calls run_trees() followed by run_clusters().
 """
 import hashlib
 import json
@@ -41,21 +46,35 @@ CLUSTER_FEATURES = ['Tenure', 'HourSpendOnApp', 'OrderAmountHikeFromlastYear',
 
 
 def save_csv(frame, name, index=False):
+    """Save a table under results/extended/, optionally preserving row labels."""
     frame.to_csv(OUT / name, index=index)
 
 
 def group_folds(X, y, groups, count, seed):
-    """Materialize folds so competing models use exactly the same partitions."""
+    """Return repeatable (fit, validation) row-position pairs for all folds.
+
+    X/y contain aligned predictors/outcomes; groups identifies exact matching
+    predictor profiles. Keep each group on one side while approximately
+    balancing churn proportions. count is the number of folds, and seed makes
+    the shuffle reproducible. All competing models can reuse these same pairs.
+    """
     folds = list(StratifiedGroupKFold(n_splits=count, shuffle=True,
                                     random_state=seed).split(X, y, groups))
     for fit, val in folds:
+        # Fail early if profiles cross partitions or either outcome is absent.
         assert set(groups.iloc[fit]).isdisjoint(groups.iloc[val])
         assert set(y.iloc[fit]) == set(y.iloc[val]) == {0, 1}
     return folds
 
 
 def tune(X, y, folds):
-    """Preprocessing is refitted inside each candidate's training fold."""
+    """Return a fitted grid search for the supplied features and training rows.
+
+    Try the preset depth, leaf-size, and class-weight combinations on folds.
+    Choose the highest mean validation F1, then refit on all supplied X/y.
+    Each fold fits its own preprocessing; the caller controls which rows may
+    participate. best_estimator_ holds the selected fitted pipeline.
+    """
     search = GridSearchCV(make_model(X.columns), GRID, scoring='f1', cv=folds,
                           refit=True, n_jobs=1, error_score='raise')
     search.fit(X, y)
@@ -63,7 +82,14 @@ def tune(X, y, folds):
 
 
 def rank_features(X, y, folds, settings):
-    """Rank ORIGINAL columns, including every encoded level and missing flag."""
+    """Return retained columns, an importance summary, and per-fold details.
+
+    Fit the given tree settings on each training fold. On its validation fold,
+    shuffle each original column five times and measure the F1 decrease.
+    Shuffling before encoding treats all levels/missing flags as one input.
+    The screening rule suggests a reduced tree to evaluate; low importance
+    does not establish that a variable is universally useless or noncausal.
+    """
     rows = []
     for fold, (fit, val) in enumerate(folds, 1):
         model = make_model(X.columns).set_params(**settings).fit(X.iloc[fit], y.iloc[fit])
@@ -92,15 +118,19 @@ def fit_choices(X, y, groups, seed):
 
     Inner scores are used for selection, so they are optimistic diagnostics.
     The separate outer folds evaluate this complete selection procedure.
+    X/y/groups must contain only the current training portion. Return fitted
+    full and reduced grid searches, retained columns, and ranking summaries.
     """
     inner = group_folds(X, y, groups, 3, seed)
     full = tune(X, y, inner)
     keep, rank, detail = rank_features(X, y, inner, full.best_params_)
+    # Removing predictors changes the learning problem, so tune the smaller tree too.
     reduced = tune(X[keep], y, inner)
     return full, reduced, keep, rank, detail
 
 
 def grid_table(search):
+    """Extract a compact, ranked settings/F1 table from a fitted GridSearchCV."""
     result = pd.DataFrame(search.cv_results_)
     cols = ['param_tree__max_depth', 'param_tree__min_samples_leaf',
             'param_tree__class_weight', 'mean_test_score', 'std_test_score', 'rank_test_score']
@@ -108,6 +138,15 @@ def grid_table(search):
 
 
 def run_trees(X, y, groups, train_idx, test_idx, raw):
+    """Compare baseline, full, and reduced trees using the supplied fixed split.
+
+    X/y/groups are aligned predictor, outcome, and profile-group data; train_idx
+    and test_idx are positional indices into them. raw supplies customer IDs.
+    Five outer folds evaluate tuning/reduction done inside their training rows.
+    Save comparisons, feature diagnostics, rules, and diagrams; return a result
+    dictionary for metadata. Historical test scores do not choose the tree.
+    The recommendation applies to this tree experiment, not the final forest.
+    """
     Xtr, ytr, gtr = X.iloc[train_idx], y.iloc[train_idx], groups.iloc[train_idx]
     Xte, yte = X.iloc[test_idx], y.iloc[test_idx]
     outer = group_folds(Xtr, ytr, gtr, 5, SEED + 1)
@@ -115,12 +154,15 @@ def run_trees(X, y, groups, train_idx, test_idx, raw):
     oof = pd.DataFrame(index=Xtr.index)
     oof['CustomerID'] = raw.loc[Xtr.index, 'CustomerID']
     oof['actual'] = ytr
+    # 1. Every outer validation fold stays outside tuning and feature selection.
     for fold, (fit, val) in enumerate(outer, 1):
         fx, fy, fg = Xtr.iloc[fit], ytr.iloc[fit], gtr.iloc[fit]
         vx, vy = Xtr.iloc[val], ytr.iloc[val]
         full, reduced, keep, _, _ = fit_choices(fx, fy, fg, SEED + 100 + fold)
         fixed = make_model(X.columns).fit(fx, fy)
         dummy = DummyClassifier(strategy='most_frequent').fit(fx, fy)
+        # Compare all methods on identical validation customers for a fair comparison.
+        # The majority baseline shows what happens when every prediction is non-churn.
         for name, model, cols in [('original_tree', fixed, list(X.columns)),
                                   ('tuned_full', full.best_estimator_, list(X.columns)),
                                   ('tuned_reduced', reduced.best_estimator_, keep),
@@ -138,6 +180,8 @@ def run_trees(X, y, groups, train_idx, test_idx, raw):
                                      n_repeats=10, random_state=SEED + fold, n_jobs=1)
         full_f1 = scores(vy, full.predict(vx))['f1']
         for j, feature in enumerate(X.columns):
+            # Shuffling tests reliance; refitting without a column tests substitution
+            # by the remaining inputs. These descriptive results do not retune the tree.
             remaining = X.columns.drop(feature)
             without = make_model(remaining).set_params(**full.best_params_).fit(fx[remaining], fy)
             change = scores(vy, without.predict(vx[remaining]))['f1'] - full_f1
@@ -153,10 +197,12 @@ def run_trees(X, y, groups, train_idx, test_idx, raw):
     summary.columns = ['_'.join(c) for c in summary.columns]
     f1_pairs = cv.pivot(index='fold', columns='model', values='f1')
     delta = f1_pairs.tuned_reduced - f1_pairs.tuned_full
+    # Positive paired differences favor the reduced tree on the same outer folds.
     recall_delta = summary.loc['tuned_reduced', 'recall_mean'] - summary.loc['tuned_full', 'recall_mean']
     # Predetermined practical tolerances, not equivalence/significance tests.
     recommend_reduced = bool(delta.mean() >= -0.01 and recall_delta >= -0.03)
     recommendation = 'tuned_reduced' if recommend_reduced else 'tuned_full'
+    # 2. Fit both final tree alternatives using the full training partition only.
     print('Final tuning/feature selection on the training partition only...', flush=True)
     full, reduced, keep, final_rank, rank_detail = fit_choices(Xtr, ytr, gtr, SEED + 200)
 
@@ -184,6 +230,7 @@ def run_trees(X, y, groups, train_idx, test_idx, raw):
 
     # This historical test set was already seen during the baseline project.
     # Evaluate both frozen final choices for context, never to choose between them.
+    # 3. Export test diagnostics and tree explanations after the recommendation.
     models = {'original_tree': make_model(X.columns).fit(Xtr, ytr),
               'tuned_full': full.best_estimator_, 'tuned_reduced': reduced.best_estimator_,
               'majority_baseline': DummyClassifier(strategy='most_frequent').fit(Xtr, ytr)}
@@ -258,14 +305,27 @@ def run_trees(X, y, groups, train_idx, test_idx, raw):
 
 
 def run_clusters(raw, train_idx, test_idx):
-    """Choose k from training behavior only. Churn enters only AFTER fitting."""
+    """Group customers by numeric behavior and return a segmentation summary.
+
+    raw is the original customer table; train_idx/test_idx specify the same
+    split used for the trees. Fit imputation, scaling, and k-means on training
+    behavior only. Compare k=2..8, assign test customers to the fitted centers,
+    then describe churn rates within groups. Save selection scores, profiles,
+    assignments, and figures. Churn does not choose features, centers, or k.
+    """
     train = raw.iloc[train_idx]
+    # 1. Fill missing values with training medians and standardize numeric scales.
+    # K-means uses distances: without scaling, large-unit fields could dominate.
     prep = Pipeline([('impute', SimpleImputer(strategy='median')),
                      ('scale', StandardScaler())])
     Z = prep.fit_transform(train[CLUSTER_FEATURES])
+    # Reuse training medians/means/scales on test customers; do not fit again.
     Ztest = prep.transform(raw.iloc[test_idx][CLUSTER_FEATURES])
     rows, candidates = [], {}
     for k in range(2, 9):
+        # n_init tries 20 starting arrangements and keeps the lowest-inertia result.
+        # Inertia measures within-group distances; silhouette measures separation
+        # relative to within-group similarity. Higher silhouette is preferable.
         model = KMeans(n_clusters=k, n_init=20, random_state=SEED).fit(Z)
         sizes = np.bincount(model.labels_, minlength=k)
         rows.append({'k': k, 'inertia': model.inertia_,
@@ -282,8 +342,11 @@ def run_clusters(raw, train_idx, test_idx):
     # Stability across initializations is not evidence of external validity.
     stability = []
     for seed in [11, 22, 33, 44, 55]:
+        # Adjusted Rand index compares group membership despite arbitrary label IDs.
+        # An ARI of 1 means identical grouping, even if cluster numbers are swapped.
         labels = KMeans(n_clusters=best_k, n_init=20, random_state=seed).fit_predict(Z)
         stability.append({'seed': seed, 'adjusted_rand_vs_seed42': adjusted_rand_score(best.labels_, labels)})
+    # 2. Assign each customer; test rows go to the nearest training-fitted center.
     assignments = pd.DataFrame({'CustomerID': raw.CustomerID, 'partition': 'train',
                                 'cluster': -1, 'Churn': raw.Churn.astype(int)})
     assignments.loc[train_idx, 'cluster'] = best.labels_
@@ -291,9 +354,12 @@ def run_clusters(raw, train_idx, test_idx):
     assignments.loc[test_idx, 'partition'] = 'historical_test'
     assert (assignments.cluster >= 0).all()
     # Only now attach outcomes to describe, not select, the behavior clusters.
+    # 3. Churn differences describe these groups; they do not prove why churn occurs.
     rates = assignments.groupby(['partition', 'cluster']).agg(
         records=('Churn', 'size'), positive_labels=('Churn', 'sum'), churn_rate=('Churn', 'mean')).reset_index()
     profiles = train[CLUSTER_FEATURES].copy()
+    # Report observed values in original units for interpretation. The center
+    # heatmap instead uses standardized, imputed values used during fitting.
     profiles['cluster'] = best.labels_
     medians = profiles.groupby('cluster').median()  # Observed values, missing skipped.
     observed = profiles.groupby('cluster').count()
@@ -356,6 +422,12 @@ def run_clusters(raw, train_idx, test_idx):
 
 
 def run():
+    """Load the workbook, reproduce the split, and run both analyses.
+
+    Save generated outputs under results/extended/ and return their metadata.
+    Customer IDs and row-level predictions/assignments are local audit files
+    excluded from the shareable ZIP and Git. Source data is left unchanged.
+    """
     OUT.mkdir(parents=True, exist_ok=True)
     if not DATA.exists():
         raise FileNotFoundError(f'Place E Commerce Dataset.xlsx in {DATA.parent}; see data/raw/README.md')
@@ -364,6 +436,7 @@ def run():
     assert raw.CustomerID.notna().all() and raw.CustomerID.is_unique
     assert raw.Churn.notna().all() and raw.Churn.isin([0, 1]).all()
     X = raw.drop(columns=['CustomerID', 'Churn']).copy()
+    # IDs identify customers; using the outcome as a predictor would leak the answer.
     y = raw.Churn.astype(int)
     # Keep original full-profile groups even when the reduced model omits columns.
     groups = X.groupby(list(X.columns), dropna=False, sort=False).ngroup()
@@ -371,6 +444,7 @@ def run():
         X[column] = X[column].astype('string').astype(object)
         X[column] = X[column].where(pd.notna(X[column]), np.nan)
     train_idx, test_idx = group_folds(X, y, groups, 5, SEED)[0]
+    # Keep the first seeded split, matching earlier stages; never pick by test scores.
     assignment = pd.DataFrame({'CustomerID': raw.CustomerID, 'profile_group': groups, 'partition': 'train'})
     assignment.loc[test_idx, 'partition'] = 'test'
     saved_split = PROJECT / 'results/first_model/split_assignments.csv'
@@ -379,6 +453,7 @@ def run():
     save_csv(assignment, 'split_assignments.csv')
     print(f'Using original split: {len(train_idx)} train / {len(test_idx)} historical test.', flush=True)
     trees = run_trees(X, y, groups, train_idx, test_idx, raw)
+    # Share the split for comparability, but fit the clustering workflow separately.
     clusters = run_clusters(raw, train_idx, test_idx)
     metadata = {'analysis_version_date': '2026-12-01',
                 'run_timestamp_utc': datetime.now(timezone.utc).isoformat(),
@@ -391,6 +466,7 @@ def run():
                 'test_status': 'Reused historical baseline test; not a new untouched evaluation. Choices use training-validation only.',
                 'trees': trees, 'clustering': clusters}
     (OUT / 'run_metadata.json').write_text(json.dumps(metadata, indent=2), encoding='utf-8')
+    # Confirm that none of the analysis steps changed the original workbook bytes.
     assert hashlib.sha256(DATA.read_bytes()).hexdigest() == source_hash
     print('\nRecommended from nested CV:', trees['recommended_model'])
     print('Final reduced features:', trees['selected_features'])
